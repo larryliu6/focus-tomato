@@ -10,32 +10,60 @@ from datetime import datetime, date, timedelta
 from .engine import Phase, TimerEngine, Storage, AppSettings
 
 
-# ── 主题配色 ──────────────────────────────────────────────
+# ── 主题配色（温暖有机番茄调）──────────────────────────
 
 THEMES = {
     "light": {
-        "bg": "#F5F5F5", "fg": "#2D3436",
-        "card": "#FFFFFF", "card_border": "#E0E0E0",
-        "primary": "#E17055", "primary_light": "#FAB1A0",
-        "success": "#00B894", "success_light": "#81ECEC",
-        "info": "#0984E3", "info_light": "#74B9FF",
-        "warning": "#FDCB6E", "danger": "#D63031",
-        "text_secondary": "#636E72",
-        "timer_bg": "#FFFFFF",
-        "nav_active": "#E17055", "nav_inactive": "#B2BEC3",
-        "ring_bg": "#DFE6E9", "ring_fg": "#E17055",
+        "bg": "#F5EDE8",           # 暖奶油背景
+        "fg": "#3D2C2A",           # 暖炭灰文字
+        "card": "#FFF8F3",         # 暖白卡片
+        "card_border": "#E8DDD4",  # 暖米色边框
+        "primary": "#D94A3D",      # 番茄红主色
+        "primary_light": "#F0A89E", # 浅番茄红
+        "accent": "#C17A5E",       # 陶土色点缀
+        "success": "#8FAE7A",      # 橄榄绿
+        "success_light": "#C4DDB5", # 浅橄榄绿
+        "info": "#B8A08E",         # 暖灰褐
+        "warning": "#E8B87A",      # 暖琥珀
+        "danger": "#C0392B",       # 深红
+        "text_secondary": "#9B8070", # 暖褐副文本
+        "timer_bg": "#FFF8F3",
+        "nav_active": "#D94A3D",
+        "nav_inactive": "#B8A08E",
+        "nav_bg": "#FFF8F3",
+        "ring_bg": "#E8DDD4",
+        "ring_fg": "#D94A3D",
+        "button_text": "#FFF8F3",
+        "hover_overlay": "#F0E6DE",
+        "section_title": "#D94A3D",
+        "chart_bar": "#D94A3D",
+        "chart_bar_empty": "#E8DDD4",
     },
     "dark": {
-        "bg": "#1A1A2E", "fg": "#E8E8E8",
-        "card": "#16213E", "card_border": "#0F3460",
-        "primary": "#E17055", "primary_light": "#FAB1A0",
-        "success": "#00B894", "success_light": "#81ECEC",
-        "info": "#0984E3", "info_light": "#74B9FF",
-        "warning": "#FDCB6E", "danger": "#D63031",
-        "text_secondary": "#A0A0A0",
-        "timer_bg": "#16213E",
-        "nav_active": "#E17055", "nav_inactive": "#636E72",
-        "ring_bg": "#0F3460", "ring_fg": "#E17055",
+        "bg": "#2A2020",           # 深暖底色
+        "fg": "#EDE0D4",           # 暖奶油文字
+        "card": "#3D2C2A",         # 暖深色卡片
+        "card_border": "#5A4038",  # 深暖边框
+        "primary": "#E8604A",      # 亮番茄红
+        "primary_light": "#D96A58",
+        "accent": "#C17A5E",       # 陶土色
+        "success": "#8FAE7A",      # 橄榄绿
+        "success_light": "#6B8A5A",
+        "info": "#A08070",
+        "warning": "#D4A060",
+        "danger": "#E05040",
+        "text_secondary": "#A08070",
+        "timer_bg": "#3D2C2A",
+        "nav_active": "#E8604A",
+        "nav_inactive": "#7A6055",
+        "nav_bg": "#3D2C2A",
+        "ring_bg": "#5A4038",
+        "ring_fg": "#E8604A",
+        "button_text": "#FFF8F3",
+        "hover_overlay": "#4A3532",
+        "section_title": "#E8604A",
+        "chart_bar": "#E8604A",
+        "chart_bar_empty": "#5A4038",
     },
 }
 
@@ -136,40 +164,58 @@ class SystemTray:
 # ── 圆形进度条组件 ───────────────────────────────────────
 
 class CircularProgress(tk.Canvas):
-    """可绘制圆形进度条的 Canvas 组件（使用 itemconfigure 增量更新）"""
+    """可绘制圆形进度条的 Canvas 组件（温暖有机风格）"""
 
-    def __init__(self, master, size=200, **kwargs):
+    def __init__(self, master, size=220, **kwargs):
         super().__init__(master, width=size, height=size,
-                         highlightthickness=0, bg=kwargs.get("bg", "#FFFFFF"))
+                         highlightthickness=0, bg=kwargs.get("bg", "#FFF8F3"))
         self.size = size
-        self.line_width = 10
+        self.line_width = 12
         w = self.line_width
         c = size // 2
+        r = (size - w) // 2
 
-        # 一次性创建所有 Canvas 项，后续用 itemconfigure 更新
+        # 外圈装饰性细环（增添层次感）
+        self._outer_ring = self.create_oval(
+            w - 6, w - 6, size - w + 6, size - w + 6,
+            outline="#E8DDD4", width=1, dash=(4, 4)
+        )
+
+        # 背景弧环
         self._ring_bg = self.create_arc(
             w, w, size - w, size - w,
             start=90, extent=360,
-            outline="#DFE6E9", width=w, style="arc"
+            outline="#E8DDD4", width=w, style="arc"
         )
+        # 前景进度弧环
         self._ring_fg = self.create_arc(
             w, w, size - w, size - w,
             start=90, extent=0,
-            outline="#E17055", width=w, style="arc"
+            outline="#D94A3D", width=w, style="arc"
         )
+        # 中心大号时间文字
         self._text = self.create_text(
-            c, c, text="00:00", font=("Consolas", 36, "bold"), fill="#E17055"
+            c, c - 8, text="25:00",
+            font=("Georgia", 40, "bold"), fill="#D94A3D"
+        )
+        # 阶段副标题
+        self._subtitle = self.create_text(
+            c, c + 30, text="准备开始",
+            font=("Georgia", 13), fill="#9B8070"
         )
 
-    def draw(self, progress=0.0, time_text="00:00"):
+    def draw(self, progress=0.0, time_text="25:00", subtitle="准备开始"):
         self.itemconfigure(self._ring_fg, extent=-360 * min(progress, 1.0))
         self.itemconfigure(self._text, text=time_text)
+        self.itemconfigure(self._subtitle, text=subtitle)
 
-    def set_colors(self, bg, fg, ring_bg, ring_fg):
+    def set_colors(self, bg, fg, ring_bg, ring_fg, secondary):
         self.configure(bg=bg)
+        self.itemconfigure(self._outer_ring, outline=secondary or ring_bg)
         self.itemconfigure(self._ring_bg, outline=ring_bg)
         self.itemconfigure(self._ring_fg, outline=ring_fg)
         self.itemconfigure(self._text, fill=ring_fg)
+        self.itemconfigure(self._subtitle, fill=secondary or fg)
 
 
 # ── 主应用 ────────────────────────────────────────────────
@@ -220,12 +266,16 @@ class PomodoroApp:
         self.root.configure(bg=self._theme["bg"])
 
         # 主布局
-        self._nav_frame = tk.Frame(self.root, bg=self._theme["card"], height=48)
+        self._nav_frame = tk.Frame(self.root, bg=self._theme["nav_bg"], height=46)
         self._nav_frame.pack(fill="x")
         self._nav_frame.pack_propagate(False)
 
+        # 导航下方细装饰线
+        self._nav_line = tk.Frame(self.root, bg=self._theme["card_border"], height=1)
+        self._nav_line.pack(fill="x")
+
         self._content_frame = tk.Frame(self.root, bg=self._theme["bg"])
-        self._content_frame.pack(fill="both", expand=True, padx=16, pady=(8, 16))
+        self._content_frame.pack(fill="both", expand=True, padx=20, pady=(12, 20))
 
         # 导航
         self._build_nav()
@@ -243,22 +293,22 @@ class PomodoroApp:
             w.destroy()
 
         nav_items = [
-            ("timer",  "⏱  计时"),
-            ("tasks",  "📋  任务"),
-            ("stats",  "📊  统计"),
-            ("settings", "⚙  设置"),
+            ("timer",  "计时"),
+            ("tasks",  "任务"),
+            ("stats",  "统计"),
+            ("settings", "设置"),
         ]
 
         self._nav_btns = {}
-        nav_left = tk.Frame(self._nav_frame, bg=self._theme["card"])
-        nav_left.pack(side="left", padx=8)
+        nav_left = tk.Frame(self._nav_frame, bg=self._theme["nav_bg"])
+        nav_left.pack(side="left", padx=4)
 
         for key, label in nav_items:
             btn = tk.Label(
-                nav_left, text=label, font=("Segoe UI", 11),
-                bg=self._theme["card"],
+                nav_left, text=label, font=("Georgia", 12),
+                bg=self._theme["nav_bg"],
                 fg=self._theme["nav_active"] if key == self._current_view else self._theme["nav_inactive"],
-                cursor="hand2", padx=14, pady=10
+                cursor="hand2", padx=18, pady=12
             )
             btn.pack(side="left")
             btn.bind("<Button-1>", lambda e, k=key: self._show_view(k))
@@ -269,24 +319,16 @@ class PomodoroApp:
             self._nav_btns[key] = btn
 
         # 窗口关闭按钮在右上角
-        right_frame = tk.Frame(self._nav_frame, bg=self._theme["card"])
+        right_frame = tk.Frame(self._nav_frame, bg=self._theme["nav_bg"])
         right_frame.pack(side="right", padx=8)
 
-        self._minimize_btn = tk.Label(
-            right_frame, text="━", font=("Segoe UI", 14),
-            bg=self._theme["card"], fg=self._theme["text_secondary"],
-            cursor="hand2", padx=8
-        )
-        self._minimize_btn.pack(side="left")
-        self._minimize_btn.bind("<Button-1>", lambda e: self._on_close())
-
         self._close_btn = tk.Label(
-            right_frame, text="✕", font=("Segoe UI", 14),
-            bg=self._theme["card"], fg=self._theme["text_secondary"],
-            cursor="hand2", padx=8
+            right_frame, text="✕", font=("Georgia", 14),
+            bg=self._theme["nav_bg"], fg=self._theme["text_secondary"],
+            cursor="hand2", padx=12
         )
         self._close_btn.pack(side="left")
-        self._close_btn.bind("<Button-1>", lambda e: self._on_quit())
+        self._close_btn.bind("<Button-1>", lambda e: self._on_close())
 
     _VIEW_BUILDERS = {
         "timer": "_build_timer_view",
@@ -313,98 +355,102 @@ class PomodoroApp:
         frame = tk.Frame(self._content_frame, bg=self._theme["bg"])
         self._views["timer"] = frame
 
-        # 计时器卡片
-        card = tk.Frame(frame, bg=self._theme["card"],
-                        highlightbackground=self._theme["card_border"],
-                        highlightthickness=1)
-        card.pack(pady=(20, 10), ipady=20)
+        # 中心区域（垂直居中）
+        center = tk.Frame(frame, bg=self._theme["bg"])
+        center.pack(expand=True)
 
-        # 圆形进度
-        self._ring = CircularProgress(card, size=220, bg=self._theme["timer_bg"])
+        # 计时器卡片
+        card = tk.Frame(center, bg=self._theme["card"])
+        card.pack(pady=(10, 5))
+
+        # 圆形进度（内嵌阶段文字）
+        self._ring = CircularProgress(card, size=230, bg=self._theme["timer_bg"])
         self._ring.set_colors(
             self._theme["timer_bg"], self._theme["fg"],
-            self._theme["ring_bg"], self._theme["ring_fg"]
+            self._theme["ring_bg"], self._theme["ring_fg"],
+            self._theme["text_secondary"]
         )
-        self._ring.pack(pady=(30, 5))
+        self._ring.pack(pady=(25, 5))
 
-        # 阶段标签
-        self._phase_label = tk.Label(
-            card, text="准备开始", font=("Segoe UI", 14),
-            bg=self._theme["timer_bg"], fg=self._theme["text_secondary"]
-        )
-        self._phase_label.pack()
-
-        # 番茄计数
+        # 番茄计数（小巧精致）
         self._count_label = tk.Label(
-            card, text=f"今日完成: {self.engine.pomodoro_count} 个", font=("Segoe UI", 11),
+            card, text=f"今日完成  {self.engine.pomodoro_count} 个", font=("Georgia", 10),
             bg=self._theme["timer_bg"], fg=self._theme["text_secondary"]
         )
-        self._count_label.pack(pady=(0, 10))
+        self._count_label.pack(pady=(0, 18))
 
         # 控制按钮
         btn_frame = tk.Frame(card, bg=self._theme["timer_bg"])
-        btn_frame.pack(pady=(5, 25))
+        btn_frame.pack(pady=(0, 25))
 
-        self._start_btn = self._mk_btn(btn_frame, "▶ 开始", self._on_start,
-                                       self._theme["success"], "#00C9A7")
-        self._start_btn.pack(side="left", padx=4)
+        self._start_btn = self._mk_btn(btn_frame, "开始", self._on_start,
+                                       self._theme["success"], "#7A9E6D")
+        self._start_btn.pack(side="left", padx=5)
 
-        self._pause_btn = self._mk_btn(btn_frame, "⏸ 暂停", self._on_pause,
-                                       self._theme["warning"], "#F39C12", state="disabled")
-        self._pause_btn.pack(side="left", padx=4)
+        self._pause_btn = self._mk_btn(btn_frame, "暂停", self._on_pause,
+                                       self._theme["warning"], "#D4A060", state="disabled")
+        self._pause_btn.pack(side="left", padx=5)
 
-        self._reset_btn = self._mk_btn(btn_frame, "↺ 重置", self._on_reset,
-                                       self._theme["danger"], "#E17055")
-        self._reset_btn.pack(side="left", padx=4)
+        self._reset_btn = self._mk_btn(btn_frame, "重置", self._on_reset,
+                                       self._theme["accent"], "#A06040")
+        self._reset_btn.pack(side="left", padx=5)
 
-        self._skip_btn = self._mk_btn(btn_frame, "⏭ 跳过", self._on_skip,
-                                      self._theme["text_secondary"], "#636E72")
-        self._skip_btn.pack(side="left", padx=4)
+        self._skip_btn = self._mk_btn(btn_frame, "跳过", self._on_skip,
+                                      self._theme["info"], "#A08070")
+        self._skip_btn.pack(side="left", padx=5)
 
-        # 底部快速切换 + 任务选择
+        # 底部信息栏
         bottom = tk.Frame(frame, bg=self._theme["bg"])
-        bottom.pack(fill="x", pady=(5, 0))
+        bottom.pack(fill="x")
 
-        info_frame = tk.Frame(bottom, bg=self._theme["card"],
-                              highlightbackground=self._theme["card_border"],
-                              highlightthickness=1)
+        info_frame = tk.Frame(bottom, bg=self._theme["card"])
         info_frame.pack(fill="x")
 
+        # 左侧焦点任务
+        task_area = tk.Frame(info_frame, bg=self._theme["card"])
+        task_area.pack(side="left", padx=14, pady=10)
+
         tk.Label(
-            info_frame, text="当前焦点任务:", font=("Segoe UI", 10),
+            task_area, text="焦点", font=("Georgia", 9),
             bg=self._theme["card"], fg=self._theme["text_secondary"]
-        ).pack(side="left", padx=(12, 4), pady=8)
+        ).pack(side="left")
 
         self._task_indicator = tk.Label(
-            info_frame, text="无（自由番茄）", font=("Segoe UI", 10, "bold"),
+            task_area, text="自由番茄", font=("Georgia", 10, "bold"),
             bg=self._theme["card"], fg=self._theme["primary"]
         )
-        self._task_indicator.pack(side="left", pady=8)
+        self._task_indicator.pack(side="left", padx=(6, 0))
+
+        # 右侧快速切换
+        switch_area = tk.Frame(info_frame, bg=self._theme["card"])
+        switch_area.pack(side="right", padx=14, pady=10)
 
         tk.Label(
-            info_frame, text="  |  ", font=("Segoe UI", 10),
+            switch_area, text="快速切换  ", font=("Georgia", 9),
             bg=self._theme["card"], fg=self._theme["text_secondary"]
-        ).pack(side="left", pady=8)
-
-        self._phase_switch_frame = tk.Frame(info_frame, bg=self._theme["card"])
-        self._phase_switch_frame.pack(side="left", pady=8)
+        ).pack(side="left")
 
         for p, label in [("work", "专注"), ("short_break", "短休")]:
             btn = tk.Label(
-                self._phase_switch_frame, text=label,
-                font=("Segoe UI", 9), cursor="hand2",
+                switch_area, text=label,
+                font=("Georgia", 10), cursor="hand2",
                 bg=self._theme["card_border"], fg=self._theme["fg"],
-                padx=8, pady=2
+                padx=10, pady=3
             )
-            btn.pack(side="left", padx=2)
+            btn.pack(side="left", padx=3)
             btn.bind("<Button-1>", lambda e, ph=p: self._switch_phase(ph))
+            btn.bind("<Enter>", lambda e, b=btn: b.configure(bg=self._theme["primary"], fg="white"))
+            btn.bind("<Leave>", lambda e, b=btn: b.configure(
+                bg=self._theme["card_border"], fg=self._theme["fg"]))
 
-    def _mk_btn(self, parent, text, cmd, color, hover, state="normal", w=9):
+    def _mk_btn(self, parent, text, cmd, color, hover, state="normal", w=8):
         btn = tk.Button(
-            parent, text=text, font=("Segoe UI", 10, "bold"),
-            bg=color, fg="white", activebackground=hover,
-            activeforeground="white", relief="flat", bd=0,
-            padx=12, pady=6, cursor="hand2",
+            parent, text=text, font=("Georgia", 11),
+            bg=color, fg=self._theme["button_text"],
+            activebackground=hover,
+            activeforeground=self._theme["button_text"],
+            relief="flat", bd=0,
+            padx=18, pady=7, cursor="hand2",
             command=cmd, state=state, width=w
         )
         btn.bind("<Enter>", lambda e, c=hover: self._btn_hover(btn, c))
@@ -450,7 +496,6 @@ class PomodoroApp:
         self.engine.phase = Phase.IDLE
         self._update_display()
         self._update_btn_state()
-        self._phase_label.config(text="已重置")
 
     def _on_skip(self):
         if self.engine.is_running or self.engine.is_paused:
@@ -475,7 +520,7 @@ class PomodoroApp:
         self._start_btn.config(state="disabled" if is_running else "normal")
         self._pause_btn.config(
             state="normal" if is_active else "disabled",
-            text="▶ 继续" if is_paused else "⏸ 暂停",
+            text="继续" if is_paused else "暂停",
             command=self._on_resume if is_paused else self._on_pause
         )
 
@@ -487,12 +532,12 @@ class PomodoroApp:
 
     def _on_tick(self, remaining, total):
         progress = 1 - (remaining / total) if total > 0 else 0
-        self._ring.draw(progress, self.engine.minutes_str())
-
-        # 更新窗标题
-        phase_names = {Phase.WORK: "工作中", Phase.SHORT_BREAK: "短休",
+        phase_names = {Phase.WORK: "专注中", Phase.SHORT_BREAK: "短休",
                        Phase.LONG_BREAK: "长休"}
         name = phase_names.get(self.engine.phase, "")
+        self._ring.draw(progress, self.engine.minutes_str(), name)
+
+        # 更新窗标题
         ts = self.engine.minutes_str()
         self.root.title(f"{ts} - {name} - FocusTomato")
 
@@ -502,30 +547,31 @@ class PomodoroApp:
 
     def _on_phase_change(self, phase):
         phase_names = {
-            Phase.WORK: "工作中 💪",
-            Phase.SHORT_BREAK: "短休中 ☕",
-            Phase.LONG_BREAK: "长休中 🌿",
+            Phase.WORK: "专注中",
+            Phase.SHORT_BREAK: "短休",
+            Phase.LONG_BREAK: "长休",
             Phase.IDLE: "空闲",
         }
-        self._phase_label.config(text=phase_names.get(phase, ""))
         self._update_display()
 
         if phase == Phase.WORK:
             self._ring.set_colors(
                 self._theme["timer_bg"], self._theme["fg"],
-                self._theme["ring_bg"], self._theme["primary"]
+                self._theme["ring_bg"], self._theme["primary"],
+                self._theme["text_secondary"]
             )
         elif phase in (Phase.SHORT_BREAK, Phase.LONG_BREAK):
             self._ring.set_colors(
                 self._theme["timer_bg"], self._theme["fg"],
-                self._theme["ring_bg"], self._theme["success"]
+                self._theme["ring_bg"], self._theme["success"],
+                self._theme["text_secondary"]
             )
 
     def _on_phase_complete(self, phase, task_id):
         if phase == Phase.WORK:
             self._show_notification(
-                "✅ 专注完成！",
-                "休息一下吧，做做伸展 🌿"
+                "专注完成！",
+                "休息一下吧，做做伸展"
             )
             # 自动开始休息
             if self.settings.auto_start:
@@ -537,7 +583,7 @@ class PomodoroApp:
                 self._update_btn_state()
         else:
             self._show_notification(
-                "☕ 休息结束",
+                "休息结束",
                 "准备开始下一轮专注吧！"
             )
             if self.settings.auto_start:
@@ -547,7 +593,7 @@ class PomodoroApp:
         self._update_display()
 
     def _on_pomodoro_count(self, count):
-        self._count_label.config(text=f"今日完成: {count} 个")
+        self._count_label.config(text=f"今日完成  {count} 个")
 
     # ── 通知 ──
 
@@ -567,24 +613,24 @@ class PomodoroApp:
 
         # 头部
         header = tk.Frame(frame, bg=self._theme["bg"])
-        header.pack(fill="x", pady=(10, 10))
+        header.pack(fill="x", pady=(5, 12))
         tk.Label(
-            header, text="📋 任务管理", font=("Segoe UI", 16, "bold"),
+            header, text="任务", font=("Georgia", 18, "bold"),
             bg=self._theme["bg"], fg=self._theme["fg"]
         ).pack(side="left")
 
         self._add_task_btn = tk.Button(
-            header, text="+ 添加任务", font=("Segoe UI", 10),
-            bg=self._theme["primary"], fg="white",
+            header, text="+ 新建", font=("Georgia", 11),
+            bg=self._theme["primary"], fg=self._theme["button_text"],
             activebackground=self._theme["primary_light"],
-            relief="flat", bd=0, padx=12, pady=4, cursor="hand2",
+            relief="flat", bd=0, padx=14, pady=4, cursor="hand2",
             command=self._add_task
         )
         self._add_task_btn.pack(side="right")
 
         # 筛选
         filter_frame = tk.Frame(frame, bg=self._theme["bg"])
-        filter_frame.pack(fill="x", pady=(0, 8))
+        filter_frame.pack(fill="x", pady=(0, 10))
         self._task_filter = tk.StringVar(value="all")
         for val, label in [("all", "全部"), ("todo", "待办"), ("done", "已完成")]:
             rb = tk.Radiobutton(
@@ -592,10 +638,10 @@ class PomodoroApp:
                 bg=self._theme["bg"], fg=self._theme["fg"],
                 selectcolor=self._theme["bg"],
                 activebackground=self._theme["bg"],
-                font=("Segoe UI", 10), cursor="hand2",
+                font=("Georgia", 10), cursor="hand2",
                 command=self._refresh_task_list
             )
-            rb.pack(side="left", padx=(0, 12))
+            rb.pack(side="left", padx=(0, 16))
 
         # 任务列表（滚动）
         self._task_canvas = tk.Canvas(frame, bg=self._theme["bg"],
@@ -628,62 +674,71 @@ class PomodoroApp:
 
         if not tasks:
             tk.Label(
-                self._task_list_frame, text="还没有任务，点击上方「+ 添加任务」开始",
-                font=("Segoe UI", 11), bg=self._theme["bg"],
+                self._task_list_frame, text="还没有任务，点击上方「+ 新建」开始",
+                font=("Georgia", 11), bg=self._theme["bg"],
                 fg=self._theme["text_secondary"]
             ).pack(pady=40)
 
     def _render_task_item(self, t):
-        item = tk.Frame(self._task_list_frame, bg=self._theme["card"],
-                        highlightbackground=self._theme["card_border"],
-                        highlightthickness=1)
+        item = tk.Frame(self._task_list_frame, bg=self._theme["card"])
         item.pack(fill="x", pady=3)
 
-        # 状态切换（复选框模拟）
-        status_text = "✅" if t.get("status") == "done" else "⬜"
-        status_lbl = tk.Label(item, text=status_text, font=("Segoe UI", 14),
-                              bg=self._theme["card"], cursor="hand2")
-        status_lbl.pack(side="left", padx=(10, 5), pady=8)
+        is_done = t.get("status") == "done"
+
+        # 状态切换（番茄图标替代复选框）
+        status_text = "🍅" if is_done else "○"
+        status_lbl = tk.Label(item, text=status_text, font=("Georgia", 13),
+                              bg=self._theme["card"],
+                              fg=self._theme["primary"] if is_done else self._theme["text_secondary"],
+                              cursor="hand2")
+        status_lbl.pack(side="left", padx=(12, 8), pady=10)
         status_lbl.bind("<Button-1>", lambda e, tid=t["id"], cur=t.get("status"):
                         self._toggle_task(tid, cur))
 
         # 标题
-        title_fg = self._theme["text_secondary"] if t.get("status") == "done" else self._theme["fg"]
-        title_font = ("Segoe UI", 11, "overstrike" if t.get("status") == "done" else "normal")
+        title_fg = self._theme["text_secondary"] if is_done else self._theme["fg"]
+        title_font = ("Georgia", 11, "overstrike" if is_done else "normal")
         tk.Label(
             item, text=t.get("title", ""), font=title_font,
             bg=self._theme["card"], fg=title_fg
-        ).pack(side="left", padx=5, pady=8)
+        ).pack(side="left", padx=5, pady=10)
 
         # 番茄计数
         done = t.get("completed_pomodoros", 0)
-        estimated = t.get("estimated_pomodoros", 0)
-        prog_text = f"🍅 {done}" + (f"/{estimated}" if estimated else "")
         tk.Label(
-            item, text=prog_text, font=("Segoe UI", 10),
+            item, text=f"  {done}", font=("Georgia", 11),
             bg=self._theme["card"], fg=self._theme["primary"]
-        ).pack(side="right", padx=5, pady=8)
+        ).pack(side="right", padx=(2, 8), pady=10)
 
-        # 设为焦点任务
-        focus_btn = tk.Label(
-            item, text="🎯 专注", font=("Segoe UI", 9),
-            bg=self._theme["success"], fg="white", padx=8, pady=2,
-            cursor="hand2"
-        )
-        focus_btn.pack(side="right", padx=5, pady=8)
-        focus_btn.bind("<Button-1>", lambda e, tid=t["id"], tt=t.get("title", ""):
-                       self._set_focus_task(tid, tt))
+        tk.Label(
+            item, text="🍅", font=("Georgia", 9),
+            bg=self._theme["card"], fg=self._theme["primary"]
+        ).pack(side="right", pady=10)
 
         # 编辑/删除
-        edit_btn = tk.Label(item, text="✏️", font=("Segoe UI", 10),
-                            bg=self._theme["card"], cursor="hand2")
-        edit_btn.pack(side="right", padx=2, pady=8)
+        edit_btn = tk.Label(item, text="✎", font=("Georgia", 12),
+                            bg=self._theme["card"],
+                            fg=self._theme["text_secondary"], cursor="hand2")
+        edit_btn.pack(side="right", padx=6, pady=10)
         edit_btn.bind("<Button-1>", lambda e, tt=t: self._edit_task(tt))
 
-        del_btn = tk.Label(item, text="🗑️", font=("Segoe UI", 10),
-                           bg=self._theme["card"], cursor="hand2")
-        del_btn.pack(side="right", padx=(2, 10), pady=8)
+        del_btn = tk.Label(item, text="✕", font=("Georgia", 12),
+                           bg=self._theme["card"],
+                           fg=self._theme["text_secondary"], cursor="hand2")
+        del_btn.pack(side="right", padx=(2, 12), pady=10)
         del_btn.bind("<Button-1>", lambda e, tid=t["id"]: self._delete_task(tid))
+
+        # 设为焦点任务（绿色圆点风格）
+        focus_btn = tk.Label(
+            item, text="专注", font=("Georgia", 9),
+            bg=self._theme["success"] if not is_done else self._theme["card_border"],
+            fg=self._theme["button_text"] if not is_done else self._theme["text_secondary"],
+            padx=10, pady=3, cursor="hand2"
+        )
+        focus_btn.pack(side="right", padx=8, pady=10)
+        if not is_done:
+            focus_btn.bind("<Button-1>", lambda e, tid=t["id"], tt=t.get("title", ""):
+                           self._set_focus_task(tid, tt))
 
     def _add_task(self):
         title = simpledialog.askstring("添加任务", "任务名称:", parent=self.root)
@@ -760,51 +815,49 @@ class PomodoroApp:
         self._views["stats"] = frame
 
         tk.Label(
-            frame, text="📊 统计概览", font=("Segoe UI", 16, "bold"),
+            frame, text="统计", font=("Georgia", 18, "bold"),
             bg=self._theme["bg"], fg=self._theme["fg"]
-        ).pack(anchor="w", pady=(10, 15))
+        ).pack(anchor="w", pady=(5, 15))
 
-        # 统计卡片
+        # 统计卡片行
         card_frame = tk.Frame(frame, bg=self._theme["bg"])
         card_frame.pack(fill="x")
 
         self._stat_cards = {}
         stats = [
-            ("today", "今日番茄", "0"),
-            ("today_time", "今日专注", "0 分钟"),
+            ("today", "今日完成", "0"),
+            ("today_time", "专注时长", "0 分钟"),
             ("streak", "连续天数", "0 天"),
-            ("total", "总计番茄", "0"),
+            ("total", "总计", "0"),
         ]
         for key, label, value in stats:
             c = tk.Frame(card_frame, bg=self._theme["card"],
                          highlightbackground=self._theme["card_border"],
-                         highlightthickness=1, width=180, height=90)
+                         highlightthickness=1, width=180, height=85)
             c.pack(side="left", padx=5, fill="x", expand=True)
             c.pack_propagate(False)
-            tk.Label(c, text=label, font=("Segoe UI", 10),
+            tk.Label(c, text=label, font=("Georgia", 9),
                      bg=self._theme["card"], fg=self._theme["text_secondary"]
-                     ).pack(pady=(12, 0))
-            val_lbl = tk.Label(c, text=value, font=("Segoe UI", 20, "bold"),
+                     ).pack(pady=(10, 0))
+            val_lbl = tk.Label(c, text=value, font=("Georgia", 22, "bold"),
                                bg=self._theme["card"], fg=self._theme["primary"])
             val_lbl.pack()
             self._stat_cards[key] = val_lbl
 
         # 7 天柱状图
-        chart_frame = tk.Frame(frame, bg=self._theme["card"],
-                               highlightbackground=self._theme["card_border"],
-                               highlightthickness=1)
+        chart_frame = tk.Frame(frame, bg=self._theme["card"])
         chart_frame.pack(fill="both", expand=True, pady=(15, 0))
 
         tk.Label(
-            chart_frame, text="近 7 天专注统计", font=("Segoe UI", 12, "bold"),
+            chart_frame, text="近 7 天", font=("Georgia", 13, "bold"),
             bg=self._theme["card"], fg=self._theme["fg"]
-        ).pack(anchor="w", padx=12, pady=(10, 5))
+        ).pack(anchor="w", padx=14, pady=(12, 5))
 
         self._chart_canvas = tk.Canvas(
             chart_frame, bg=self._theme["card"], highlightthickness=0,
             height=200
         )
-        self._chart_canvas.pack(fill="x", padx=12, pady=(0, 10))
+        self._chart_canvas.pack(fill="x", padx=14, pady=(0, 12))
 
         self._refresh_stats()
 
@@ -840,7 +893,7 @@ class PomodoroApp:
         chart_h = h - padding["top"] - padding["bottom"]
 
         max_val = max(daily.values()) or 1
-        bar_w = chart_w / len(daily) * 0.6
+        bar_w = chart_w / len(daily) * 0.5
         gap = chart_w / len(daily)
 
         for i, (d, count) in enumerate(sorted(daily.items())):
@@ -848,8 +901,8 @@ class PomodoroApp:
             bar_h = (count / max_val) * chart_h
             y = padding["top"] + chart_h - bar_h
 
-            # 柱体
-            color = self._theme["primary_light"] if count > 0 else self._theme["card_border"]
+            # 柱体（圆角矩形效果：用稍窄的主色柱 + 顶部小标记）
+            color = self._theme["chart_bar"] if count > 0 else self._theme["chart_bar_empty"]
             self._chart_canvas.create_rectangle(
                 x, y, x + bar_w, padding["top"] + chart_h,
                 fill=color, outline="", width=0
@@ -858,8 +911,8 @@ class PomodoroApp:
             # 数值
             if count > 0:
                 self._chart_canvas.create_text(
-                    x + bar_w / 2, y - 5,
-                    text=str(count), font=("Segoe UI", 8),
+                    x + bar_w / 2, y - 6,
+                    text=str(count), font=("Georgia", 9),
                     fill=self._theme["primary"], anchor="s"
                 )
 
@@ -867,7 +920,7 @@ class PomodoroApp:
             short = d[5:]  # MM-DD
             self._chart_canvas.create_text(
                 x + bar_w / 2, padding["top"] + chart_h + 10,
-                text=short, font=("Segoe UI", 8),
+                text=short, font=("Georgia", 8),
                 fill=self._theme["text_secondary"], anchor="n"
             )
 
@@ -883,31 +936,29 @@ class PomodoroApp:
         self._views["settings"] = frame
 
         tk.Label(
-            frame, text="⚙ 设置", font=("Segoe UI", 16, "bold"),
+            frame, text="设置", font=("Georgia", 18, "bold"),
             bg=self._theme["bg"], fg=self._theme["fg"]
-        ).pack(anchor="w", pady=(10, 15))
+        ).pack(anchor="w", pady=(5, 15))
 
         # 设置卡片
-        card = tk.Frame(frame, bg=self._theme["card"],
-                        highlightbackground=self._theme["card_border"],
-                        highlightthickness=1)
+        card = tk.Frame(frame, bg=self._theme["card"])
         card.pack(fill="x")
 
         s = self.settings
         self._settings_widgets = {}
 
         def add_setting(row_frame, label, widget_builder, key):
-            tk.Label(row_frame, text=label, font=("Segoe UI", 10),
+            tk.Label(row_frame, text=label, font=("Georgia", 10),
                      bg=self._theme["card"], fg=self._theme["fg"]
-                     ).pack(side="left", padx=(12, 10), pady=6)
+                     ).pack(side="left", padx=(14, 10), pady=7)
             w = widget_builder(row_frame)
-            w.pack(side="right", padx=12, pady=6)
+            w.pack(side="right", padx=14, pady=7)
             self._settings_widgets[key] = w
 
         # 计时规则
-        sep1 = tk.Label(card, text="⏱ 计时规则", font=("Segoe UI", 11, "bold"),
-                       bg=self._theme["card"], fg=self._theme["fg"])
-        sep1.pack(fill="x", padx=12, pady=(12, 0))
+        sep1 = tk.Label(card, text="计时规则", font=("Georgia", 12, "bold"),
+                       bg=self._theme["card"], fg=self._theme["section_title"])
+        sep1.pack(fill="x", padx=14, pady=(14, 4))
 
         rows = [
             ("专注时长 (分钟):", lambda p: tk.Spinbox(p, from_=1, to=120, width=5,
@@ -934,9 +985,9 @@ class PomodoroApp:
             add_setting(r, label, builder, key)
 
         # 行为
-        sep2 = tk.Label(card, text="🎯 行为", font=("Segoe UI", 11, "bold"),
-                       bg=self._theme["card"], fg=self._theme["fg"])
-        sep2.pack(fill="x", padx=12, pady=(12, 0))
+        sep2 = tk.Label(card, text="行为", font=("Georgia", 12, "bold"),
+                       bg=self._theme["card"], fg=self._theme["section_title"])
+        sep2.pack(fill="x", padx=14, pady=(14, 4))
 
         self._auto_start_var = tk.BooleanVar(value=s.auto_start)
         auto_ck = tk.Checkbutton(card, text="自动开始下一阶段",
@@ -944,13 +995,14 @@ class PomodoroApp:
                                  bg=self._theme["card"], fg=self._theme["fg"],
                                  selectcolor=self._theme["bg"],
                                  activebackground=self._theme["card"],
+                                 font=("Georgia", 10),
                                  command=lambda: self._on_setting_change("auto_start", self._auto_start_var.get()))
-        auto_ck.pack(anchor="w", padx=12, pady=4)
+        auto_ck.pack(anchor="w", padx=14, pady=5)
 
         # 通知与声音
-        sep3 = tk.Label(card, text="🔔 通知与声音", font=("Segoe UI", 11, "bold"),
-                       bg=self._theme["card"], fg=self._theme["fg"])
-        sep3.pack(fill="x", padx=12, pady=(12, 0))
+        sep3 = tk.Label(card, text="通知与声音", font=("Georgia", 12, "bold"),
+                       bg=self._theme["card"], fg=self._theme["section_title"])
+        sep3.pack(fill="x", padx=14, pady=(14, 4))
 
         self._notif_var = tk.BooleanVar(value=s.notifications_enabled)
         notif_ck = tk.Checkbutton(card, text="启用通知",
@@ -958,17 +1010,18 @@ class PomodoroApp:
                                   bg=self._theme["card"], fg=self._theme["fg"],
                                   selectcolor=self._theme["bg"],
                                   activebackground=self._theme["card"],
+                                  font=("Georgia", 10),
                                   command=lambda: self._on_setting_change("notifications_enabled", self._notif_var.get()))
-        notif_ck.pack(anchor="w", padx=12, pady=4)
+        notif_ck.pack(anchor="w", padx=14, pady=5)
 
         # 外观
-        sep4 = tk.Label(card, text="🎨 外观", font=("Segoe UI", 11, "bold"),
-                       bg=self._theme["card"], fg=self._theme["fg"])
-        sep4.pack(fill="x", padx=12, pady=(12, 0))
+        sep4 = tk.Label(card, text="外观", font=("Georgia", 12, "bold"),
+                       bg=self._theme["card"], fg=self._theme["section_title"])
+        sep4.pack(fill="x", padx=14, pady=(14, 4))
 
         theme_frame = tk.Frame(card, bg=self._theme["card"])
-        theme_frame.pack(fill="x", padx=12, pady=4)
-        tk.Label(theme_frame, text="主题:", font=("Segoe UI", 10),
+        theme_frame.pack(fill="x", padx=14, pady=5)
+        tk.Label(theme_frame, text="主题:", font=("Georgia", 10),
                 bg=self._theme["card"], fg=self._theme["fg"]).pack(side="left")
         self._theme_var = tk.StringVar(value=s.theme)
         for val, label in [("light", "浅色"), ("dark", "深色")]:
@@ -976,11 +1029,12 @@ class PomodoroApp:
                                 value=val, bg=self._theme["card"], fg=self._theme["fg"],
                                 selectcolor=self._theme["bg"],
                                 activebackground=self._theme["card"],
+                                font=("Georgia", 10),
                                 command=lambda: self._on_theme_change())
             rb.pack(side="left", padx=(10, 0))
 
         # 底部留白
-        tk.Label(card, text="", bg=self._theme["card"]).pack(pady=10)
+        tk.Label(card, text="", bg=self._theme["card"]).pack(pady=12)
 
     def _on_setting_change(self, key, value):
         setattr(self.settings, key, value)
@@ -996,7 +1050,8 @@ class PomodoroApp:
 
     def _apply_theme(self):
         self.root.configure(bg=self._theme["bg"])
-        self._nav_frame.configure(bg=self._theme["card"])
+        self._nav_frame.configure(bg=self._theme["nav_bg"])
+        self._nav_line.configure(bg=self._theme["card_border"])
         self._content_frame.configure(bg=self._theme["bg"])
         self._build_nav()
         # 销毁非当前视图，当前视图立即重建，其余视图延迟重建
@@ -1081,7 +1136,7 @@ class PomodoroApp:
         if resp is True:
             self._update_display()
             self._update_btn_state()
-            self._phase_label.config(text="已恢复 ⏸")
+            self._ring.draw(self.engine.progress(), self.engine.minutes_str(), "已暂停")
         elif resp is False:
             self.engine.stop()
             self._update_display()
@@ -1090,15 +1145,18 @@ class PomodoroApp:
 
     def _update_display(self):
         if self.engine.phase != Phase.IDLE:
-            self._ring.draw(self.engine.progress(), self.engine.minutes_str())
+            phase_names = {Phase.WORK: "专注中", Phase.SHORT_BREAK: "短休",
+                           Phase.LONG_BREAK: "长休"}
+            sub = phase_names.get(self.engine.phase, "")
+            self._ring.draw(self.engine.progress(), self.engine.minutes_str(), sub)
         else:
             work_m = self.settings.work_minutes
-            self._ring.draw(0.0, f"{work_m:02d}:00")
+            self._ring.draw(0.0, f"{work_m:02d}:00", "准备开始")
 
-        task_text = self.engine.current_task_title or "无（自由番茄）"
+        task_text = self.engine.current_task_title or "自由番茄"
         self._task_indicator.config(text=task_text)
         self._calc_today_count()
-        self._count_label.config(text=f"今日完成: {self.engine.pomodoro_count} 个")
+        self._count_label.config(text=f"今日完成  {self.engine.pomodoro_count} 个")
 
         if "stats" in self._views:
             self._refresh_stats()
